@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Свадебное приглашение | Никита и Алиса</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        :root {
+            --bg-light: #fef7e9;
+            --bg-dark: #f5e2cd;
+            --card-bg: rgba(255, 250, 240, 0.96);
+            --accent: #b87b4a;
+            --accent-dark: #8b5a2b;
+            --text: #4a3320;
+            --border-light: #e6d5c0;
+            --timer-start: #e2cfb5;
+            --timer-end: #c8a97e;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(145deg, var(--bg-light), var(--bg-dark));
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s;
+        }
+
+        .main-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 40px;
+            padding: 30px 25px;
+            margin-bottom: 28px;
+            box-shadow: 0 20px 35px rgba(92, 75, 60, 0.12);
+            border: 1px solid var(--border-light);
+        }
+
+        .editable-mode .editable {
+            border: 2px dashed #d4b89c;
+            background: rgba(255, 248, 235, 0.6);
+            border-radius: 20px;
+            padding: 8px;
+            cursor: text;
+        }
+        .editable:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+        }
+
+        .names-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.8rem;
+            text-align: center;
+            color: var(--accent-dark);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        .date-header {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: var(--accent-dark);
+        }
+        h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            font-weight: normal;
+            margin-bottom: 20px;
+            color: var(--accent-dark);
+        }
+        .invitation-text {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .timer-wrapper {
+            background: linear-gradient(135deg, var(--timer-start), var(--timer-end));
+            border-radius: 60px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        .timer-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        .timer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .timer-item {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            padding: 10px 18px;
+            border-radius: 60px;
+            min-width: 85px;
+        }
+        .timer-item span {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.3rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .music-fixed {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: var(--accent);
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 100;
+            transition: 0.2s;
+        }
+
+        .photo-frame {
+            width: 100%;
+            margin: 20px 0;
+            border-radius: 28px;
+            background-color: #f4e8db;
+            overflow: hidden;
+        }
+        .photo-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .schedule-list {
+            list-style: none;
+        }
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            background: rgba(212,184,156,0.15);
+            border-radius: 60px;
+            margin: 12px 0;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .heart-fly {
+            position: absolute;
+            left: 10px;
+            font-size: 1.3rem;
+            opacity: 0;
+            pointer-events: none;
+        }
+        @keyframes flyHeart {
+            0% { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateX(180px) translateY(-40px) scale(1.5); }
+        }
+
+        .calendar-wrapper {
+            background: #fff9f0;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .calendar-month {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--accent-dark);
+        }
+        .calendar-weekdays, .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        .calendar-weekdays div {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--accent-dark);
+        }
+        .calendar-days div {
+            padding: 8px 4px;
+            background: #fef3e4;
+            border-radius: 30px;
+        }
+        .calendar-days .selected {
+            background: var(--accent);
+            color: white;
+        }
+        .location-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .color-samples {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .color-circle {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .poll-group {
+            margin: 20px 0;
+        }
+        .poll-group label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .poll-group input, .poll-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 50px;
+            border: 1px solid var(--border-light);
+            background: white;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+        }
+        .drink-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .drink-options label {
+            background: #f3ede5;
+            padding: 10px 16px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: normal;
+            font-size: 15px;
+            width: 100%;
+            cursor: pointer;
+        }
+        .drink-options input {
+            width: 20px;
+            height: 20px;
+            margin: 0;
+        }
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+        }
+        @media (min-width: 550px) {
+            .drink-options {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .drink-options label {
+                width: auto;
+                min-width: 140px;
+            }
+        }
+
+        .admin-panel {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border-light);
+        }
+        .admin-panel h3 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+        }
+        .color-palette {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .color-dot {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            cursor: pointer;
+        }
+
+        .secret-save {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background: var(--accent-dark);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            cursor: pointer;
+            opacity: 0.5;
+            z-index: 200;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .secret-save:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .envelope-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            cursor: pointer;
+            transition: opacity 0.5s;
+        }
+        .envelope {
+            background: #e8c8a0;
+            width: 260px;
+            height: 180px;
+            border-radius: 12px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: float 2s infinite;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.3);
+        }
+        .envelope:before {
+            content: "✉️";
+            font-size: 70px;
+        }
+        .heart-in-envelope {
+            position: absolute;
+            bottom: -18px;
+            font-size: 36px;
+            animation: pulse 1s infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+        .invitation-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1999;
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4CAF50;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            z-index: 3000;
+            animation: fadeOut 3s forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        @media (max-width: 600px) {
+            .timer-item { padding: 6px 12px; min-width: 70px; }
+            .timer-item span { font-size: 1.8rem; }
+            .names-title { font-size: 2.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="envelopeOverlay" class="envelope-overlay">
+    <div class="envelope">
+        <div class="heart-in-envelope">❤️</div>
+    </div>
+</div>
+<div id="invitationMessage" class="invitation-message">Вы приглашены на свадьбу ❤️</div>
+
+<div id="mainContent" class="main-content">
+    <div class="card">
+        <h1 id="namesTitle" class="names-title editable" contenteditable="true">Никита и Алиса</h1>
+        <div id="weddingDateDisplay" class="date-header editable" contenteditable="true">26.06.2026</div>
+    </div>
+
+    <div class="timer-wrapper">
+        <div class="timer-title editable" contenteditable="true">До нашего счастливого дня осталось</div>
+        <div class="timer">
+            <div class="timer-item"><span id="days">--</span><div>Дней</div></div>
+            <div class="timer-item"><span id="hours">--</span><div>Часов</div></div>
+            <div class="timer-item"><span id="minutes">--</span><div>Минут</div></div>
+            <div class="timer-item"><span id="seconds">--</span><div>Секунд</div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div id="invitationText" class="invitation-text editable" contenteditable="true">Мы давно ждали момента, когда вместе с вами сможем разделить самый важный и счастливый день - День нашей свадьбы. Будем очень рады, если вы придете❤️</div>
+    </div>
+
+    <div class="card">
+        <div class="photo-frame">
+            <img src="images/first.jpg" alt="Фото">
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="calendar-wrapper">
+            <div class="calendar-month">Июнь 2026</div>
+            <div class="calendar-weekdays">
+                <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+            </div>
+            <div class="calendar-days" id="calendarDays"></div>
+            <div class="location-row">
+                <i class="fas fa-map-marker-alt"></i>
+                <div id="locationText" class="editable" contenteditable="true">Тамбовский муниципальный округ, Татановский сельсовет «Авиатор»</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="editable" contenteditable="true">Распорядок дня</h2>
+        <ul class="schedule-list">
+            <li class="schedule-item"><span class="heart-fly">❤️</span> <span class="editable" contenteditable="true">15:00 - сбор гостей</span></li>
+            <li class="schedule-item"><span class="heart-fly">❤️</span> <span class="editable" contenteditable="true">15:30 - выездная регистрация</span></li>
+            <li class="schedule-item"><span class="heart-fly">❤️</span> <span class="editable" contenteditable="true">16:00 - начало банкета</span></li>
+            <li class="schedule-item"><span class="heart-fly">❤️</span> <span class="editable" contenteditable="true">23:00 - окончание банкета</span></li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2 class="editable" contenteditable="true">Дресс-код</h2>
+        <div class="editable" contenteditable="true">Наш дресс-код пройдет в коричневых и бежевых оттенках, пожалуйста поддержите нас в выборе цветов, вот пример:</div>
+        <div class="color-samples">
+            <div class="color-circle" style="background: #b87b4a;"></div>
+            <div class="color-circle" style="background: #e6c9a3;"></div>
+            <div class="color-circle" style="background: #8b5a2b;"></div>
+            <div class="color-circle" style="background: #4a2c14;"></div>
+        </div>
+        <div class="photo-frame">
+            <img src="images/dresscode.jpg" alt="Пример образа">
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="editable" contenteditable="true">Пожелания</h2>
+        <div class="editable" contenteditable="true">🤎 Пожалуйста не дарите нам цветы, мы не сможем обеспечить им должный уход и насладиться их красотой в полной мере... Будем рады если вместо них вы возьмёте бутылочку вина с пожеланием на какой праздник нам её открыть.</div>
+        <div class="editable" contenteditable="true" style="margin-top: 15px;">🤎 Мы считаем, что свадьба это не детское мероприятие, поэтому пожалуйста позаботьтесь о том, чтобы оставить детишек до 18 лет дома, под любящим присмотром, чтобы вы полностью насладились атмосферой торжества!</div>
+    </div>
+
+    <div class="card">
+        <h2 class="editable" contenteditable="true">Опрос для гостей</h2>
+        <div class="poll-group">
+            <label>Ваше имя:</label>
+            <input type="text" id="guestName" placeholder="Напишите имя">
+        </div>
+        <div class="poll-group">
+            <label>Сможете ли вы прийти на свадьбу?</label>
+            <select id="attendanceSelect">
+                <option value="да">Да, буду</option>
+                <option value="нет">Нет, не смогу</option>
+                <option value="возможно">Возможно</option>
+            </select>
+        </div>
+        <div class="poll-group">
+            <label>Какой алкоголь предпочитаете? (можно несколько)</label>
+            <div class="drink-options" id="drinkOptions">
+                <label><input type="checkbox" value="белое вино"> белое вино</label>
+                <label><input type="checkbox" value="красное вино"> красное вино</label>
+                <label><input type="checkbox" value="шампанское"> шампанское</label>
+                <label><input type="checkbox" value="виски"> виски</label>
+                <label><input type="checkbox" value="коньяк"> коньяк</label>
+                <label><input type="checkbox" value="водка"> водка</label>
+                <label><input type="checkbox" value="настойка"> настойка</label>
+                <label><input type="checkbox" value="не пью"> не пью</label>
+            </div>
+        </div>
+        <button id="sendPollBtn">Отправить ответ в Telegram</button>
+    </div>
+
+    <div class="card">
+        <div class="photo-frame">
+            <img src="images/couple.jpg" alt="Фото пары">
+        </div>
+        <div class="editable" contenteditable="true" style="text-align: center; margin-top: 15px;">С любовью Никита и Алиса ❤️</div>
+    </div>
+
+    <div id="adminPanel" class="admin-panel">
+        <h3>🎨 Настройка цветов</h3>
+        <div class="color-palette">
+            <div class="color-dot" style="background: #fef7e9;" data-var="--bg-light"></div>
+            <div class="color-dot" style="background: #f5e2cd;" data-var="--bg-dark"></div>
+            <div class="color-dot" style="background: #e2cfb5;" data-var="--timer-start"></div>
+            <div class="color-dot" style="background: #c8a97e;" data-var="--timer-end"></div>
+            <div class="color-dot" style="background: #b87b4a;" data-var="--accent"></div>
+            <div class="color-dot" style="background: #8b5a2b;" data-var="--accent-dark"></div>
+            <div class="color-dot" style="background: #4a3320;" data-var="--text"></div>
+        </div>
+        <p style="font-size: 12px; text-align: center;">* нажмите на цвет, чтобы изменить оттенок оформления</p>
+    </div>
+</div>
+
+<div id="musicIcon" class="music-fixed"><i class="fas fa-music"></i></div>
+<audio id="bgMusic" loop src="images/music.mp3"></audio>
+<div id="secretSaveBtn" class="secret-save"><i class="fas fa-save"></i></div>
+
+<script>
+    let targetDate = new Date(2026, 5, 26, 0, 0, 0);
+    function updateTimer() {
+        let now = new Date().getTime();
+        let diff = targetDate - now;
+        if (diff < 0) {
+            document.getElementById('days').innerText = "0";
+            document.getElementById('hours').innerText = "0";
+            document.getElementById('minutes').innerText = "0";
+            document.getElementById('seconds').innerText = "0";
+            return;
+        }
+        let days = Math.floor(diff / (1000*60*60*24));
+        let hours = Math.floor((diff % (86400000)) / 3600000);
+        let mins = Math.floor((diff % 3600000) / 60000);
+        let secs = Math.floor((diff % 60000) / 1000);
+        document.getElementById('days').innerText = days;
+        document.getElementById('hours').innerText = hours;
+        document.getElementById('minutes').innerText = mins;
+        document.getElementById('seconds').innerText = secs;
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    function buildCalendar() {
+        const year = 2026, month = 5;
+        const firstDay = new Date(year, month, 1).getDay();
+        let startOffset = (firstDay === 0 ? 6 : firstDay - 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let daysArray = [];
+        for (let i = 0; i < startOffset; i++) daysArray.push(null);
+        for (let d = 1; d <= daysInMonth; d++) daysArray.push(d);
+        const container = document.getElementById('calendarDays');
+        container.innerHTML = '';
+        daysArray.forEach(day => {
+            const div = document.createElement('div');
+            if (day === 26) div.classList.add('selected');
+            div.innerText = day || '';
+            container.appendChild(div);
+        });
+    }
+    buildCalendar();
+
+    const musicIcon = document.getElementById('musicIcon');
+    const audioPlayer = document.getElementById('bgMusic');
+    let playing = false;
+    musicIcon.addEventListener('click', () => {
+        if (!audioPlayer.src || audioPlayer.src === '') {
+            showToast("Музыка не добавлена. Положите music.mp3 в папку images.");
+            return;
+        }
+        if (!playing) {
+            audioPlayer.play().catch(e => showToast("Ошибка: файл не найден. Проверьте папку images."));
+            musicIcon.innerHTML = '<i class="fas fa-pause"></i>';
+            playing = true;
+        } else {
+            audioPlayer.pause();
+            musicIcon.innerHTML = '<i class="fas fa-music"></i>';
+            playing = false;
+        }
+    });
+
+    let editMode = false;
+    let pressTimer = null;
+    const nameTitle = document.getElementById('namesTitle');
+    function startPressTimer() {
+        pressTimer = setTimeout(() => {
+            editMode = true;
+            document.body.classList.add('editable-mode');
+            document.getElementById('adminPanel').style.display = 'block';
+            showToast("Режим редактирования включен. Нажмите на иконку сохранения (слева внизу).");
+        }, 600);
+    }
+    function cancelPressTimer() {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+    }
+    nameTitle.addEventListener('mousedown', startPressTimer);
+    nameTitle.addEventListener('mouseup', cancelPressTimer);
+    nameTitle.addEventListener('mouseleave', cancelPressTimer);
+    nameTitle.addEventListener('touchstart', startPressTimer);
+    nameTitle.addEventListener('touchend', cancelPressTimer);
+    nameTitle.addEventListener('touchcancel', cancelPressTimer);
+    nameTitle.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    function saveAllSettings() {
+        let texts = {
+            names: document.getElementById('namesTitle').innerHTML,
+            date: document.getElementById('weddingDateDisplay').innerHTML,
+            invitation: document.getElementById('invitationText').innerHTML,
+            location: document.getElementById('locationText').innerHTML,
+            timerTitle: document.querySelector('.timer-title').innerHTML,
+            scheduleItems: [],
+            dressCodeText: document.querySelector('.card:nth-of-type(6) .editable:first-of-type')?.innerHTML,
+            wishes: document.querySelectorAll('.card .editable')[5]?.innerHTML,
+            coupleText: document.querySelector('.card:last-child .editable')?.innerHTML
+        };
+        document.querySelectorAll('.schedule-item .editable').forEach(el => {
+            texts.scheduleItems.push(el.innerHTML);
+        });
+        localStorage.setItem('wedding_texts', JSON.stringify(texts));
+        let styles = getComputedStyle(document.documentElement);
+        let colors = {
+            '--bg-light': styles.getPropertyValue('--bg-light').trim(),
+            '--bg-dark': styles.getPropertyValue('--bg-dark').trim(),
+            '--timer-start': styles.getPropertyValue('--timer-start').trim(),
+            '--timer-end': styles.getPropertyValue('--timer-end').trim(),
+            '--accent': styles.getPropertyValue('--accent').trim(),
+            '--accent-dark': styles.getPropertyValue('--accent-dark').trim(),
+            '--text': styles.getPropertyValue('--text').trim(),
+        };
+        localStorage.setItem('wedding_colors', JSON.stringify(colors));
+        showToast("Все настройки сохранены");
+        editMode = false;
+        document.body.classList.remove('editable-mode');
+        document.getElementById('adminPanel').style.display = 'none';
+        localStorage.setItem('edit_mode_disabled', 'true');
+    }
+
+    function loadSavedSettings() {
+        let texts = localStorage.getItem('wedding_texts');
+        if (texts) {
+            let data = JSON.parse(texts);
+            if (data.names) document.getElementById('namesTitle').innerHTML = data.names;
+            if (data.date) document.getElementById('weddingDateDisplay').innerHTML = data.date;
+            if (data.invitation) document.getElementById('invitationText').innerHTML = data.invitation;
+            if (data.location) document.getElementById('locationText').innerHTML = data.location;
+            if (data.timerTitle) document.querySelector('.timer-title').innerHTML = data.timerTitle;
+            if (data.dressCodeText && document.querySelector('.card:nth-of-type(6) .editable:first-of-type'))
+                document.querySelector('.card:nth-of-type(6) .editable:first-of-type').innerHTML = data.dressCodeText;
+            if (data.wishes && document.querySelectorAll('.card .editable')[5])
+                document.querySelectorAll('.card .editable')[5].innerHTML = data.wishes;
+            if (data.coupleText && document.querySelector('.card:last-child .editable'))
+                document.querySelector('.card:last-child .editable').innerHTML = data.coupleText;
+            if (data.scheduleItems && data.scheduleItems.length) {
+                let items = document.querySelectorAll('.schedule-item .editable');
+                data.scheduleItems.forEach((html, idx) => { if (items[idx]) items[idx].innerHTML = html; });
+            }
+        }
+        let savedColors = localStorage.getItem('wedding_colors');
+        if (savedColors) {
+            let colors = JSON.parse(savedColors);
+            for (let [key, val] of Object.entries(colors)) {
+                document.documentElement.style.setProperty(key, val);
+            }
+        }
+        let editOff = localStorage.getItem('edit_mode_disabled');
+        if (editOff === 'true') {
+            editMode = false;
+            document.body.classList.remove('editable-mode');
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+    }
+
+    const secretBtn = document.getElementById('secretSaveBtn');
+    secretBtn.addEventListener('click', () => {
+        if (editMode) saveAllSettings();
+        else showToast("Режим редактирования не активен. Удерживайте имена.");
+    });
+
+    document.querySelectorAll('.color-dot').forEach(dot => {
+        dot.addEventListener('click', function() {
+            let cssVar = this.dataset.var;
+            let currentColor = this.style.backgroundColor;
+            let input = document.createElement('input');
+            input.type = 'color';
+            let rgb = currentColor.match(/\d+/g);
+            if (rgb) {
+                let hex = "#" + ((1 << 24) + (parseInt(rgb[0]) << 16) + (parseInt(rgb[1]) << 8) + parseInt(rgb[2])).toString(16).slice(1);
+                input.value = hex;
+            } else { input.value = "#b87b4a"; }
+            input.addEventListener('change', (e) => {
+                let newColor = e.target.value;
+                document.documentElement.style.setProperty(cssVar, newColor);
+                this.style.backgroundColor = newColor;
+                showToast(`Цвет ${cssVar} изменён`);
+            });
+            input.click();
+        });
+    });
+
+    // ==================== ОТПРАВКА ОПРОСА ЧЕРЕЗ GOOGLE APPS SCRIPT ====================
+    document.getElementById('sendPollBtn').addEventListener('click', async () => {
+        let name = document.getElementById('guestName').value.trim();
+        if (name === "") name = "Аноним";
+        let attendance = document.getElementById('attendanceSelect').value;
+        let drinks = [];
+        document.querySelectorAll('#drinkOptions input:checked').forEach(cb => drinks.push(cb.value));
+        let drinkText = drinks.length ? drinks.join(", ") : "не выбрано";
+
+        try {
+            let response = await fetch('https://script.google.com/macros/s/AKfycbwagkbi37NHbq5EafXBhIiBSIx9jRGusiw35jhjbcVFN-Lhr_T-si-qg7mD71_GZ6iUaw/exec', {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name, attendance: attendance, drinks: drinkText })
+            });
+            // Так как mode: 'no-cors', мы не можем прочитать ответ, но запрос ушёл
+            showToast("Ответ отправлен! Спасибо 💌");
+            alert("Ваш ответ успешно отправлен организаторам!");
+            document.getElementById('guestName').value = '';
+            document.querySelectorAll('#drinkOptions input:checked').forEach(cb => cb.checked = false);
+        } catch (err) {
+            console.error(err);
+            showToast("Ошибка сети. Проверьте интернет.");
+            alert("Не удалось отправить. Попробуйте позже.");
+        }
+    });
+
+    function animateHeart(element) {
+        let heartSpan = element.querySelector('.heart-fly');
+        if (heartSpan) {
+            let clone = heartSpan.cloneNode(true);
+            clone.style.position = 'absolute';
+            clone.style.left = '10px';
+            clone.style.top = '50%';
+            clone.style.transform = 'translateY(-50%)';
+            clone.style.opacity = '1';
+            clone.style.animation = 'flyHeart 0.8s ease-out forwards';
+            element.appendChild(clone);
+            setTimeout(() => clone.remove(), 800);
+        }
+    }
+    document.querySelectorAll('.schedule-item').forEach(item => {
+        item.addEventListener('mouseenter', () => animateHeart(item));
+        item.addEventListener('touchstart', (e) => { e.preventDefault(); animateHeart(item); });
+    });
+
+    const envelopeDiv = document.getElementById('envelopeOverlay');
+    const msgDiv = document.getElementById('invitationMessage');
+    const mainDiv = document.getElementById('mainContent');
+    envelopeDiv.addEventListener('click', function() {
+        envelopeDiv.style.opacity = '0';
+        setTimeout(() => {
+            envelopeDiv.style.display = 'none';
+            msgDiv.style.display = 'flex';
+            setTimeout(() => msgDiv.style.opacity = '1', 20);
+            setTimeout(() => {
+                msgDiv.style.opacity = '0';
+                setTimeout(() => {
+                    msgDiv.style.display = 'none';
+                    mainDiv.style.display = 'block';
+                    loadSavedSettings();
+                }, 500);
+            }, 1600);
+        }, 400);
+    });
+
+    function showToast(msg, duration=2500) {
+        let toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), duration);
+    }
+
+    document.getElementById('adminPanel').style.display = 'none';
+    editMode = false;
+    document.body.classList.remove('editable-mode');
+</script>
+</body>
+</html>
